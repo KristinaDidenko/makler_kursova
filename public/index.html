@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маклер - Обмін квартир</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">МАКЛЕР КУРСОВА</div>
+            <ul class="nav-links">
+                <li><a href="#apartments">Квартири</a></li>
+                <li><a href="#requests">Заявки</a></li>
+                <li><a href="#add-apartment" class="btn-primary">+ Додати</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Знайди ідеальну квартиру для обміну</h1>
+            <p>Каталог квартир, заявки на обмін і автоматичний пошук відповідностей за кімнатами, поверхом і площею.</p>
+            <a href="#apartments" class="btn-large">Переглянути пропозиції</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <section id="add-apartment" class="section">
+            <h2>Додати нову квартиру</h2>
+            <form id="apartment-form" class="form-grid">
+                <div class="form-group">
+                    <label>Кількість кімнат *</label>
+                    <input type="number" id="rooms" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Площа (м²) *</label>
+                    <input type="number" id="area" required min="1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Поверх *</label>
+                    <input type="number" id="floor" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Район *</label>
+                    <input type="text" id="district" required placeholder="Наприклад: Залізничний">
+                </div>
+                <div class="form-group full-width">
+                    <label>Опис</label>
+                    <textarea id="description" placeholder="Опишіть особливості квартири..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary full-width">Додати квартиру</button>
+            </form>
+        </section>
+
+        <section id="apartments" class="section">
+            <h2>Каталог квартир</h2>
+            <p class="section-hint">Каталог використовується і для перегляду пропозицій, і як база для створення заявок на обмін.</p>
+            <div class="catalog-search">
+                <div class="catalog-search-grid">
+                    <div class="form-group catalog-search-wide">
+                        <label for="apartment-search">Пошук по району або опису</label>
+                        <input type="text" id="apartment-search" placeholder="Наприклад: Центр, новий ремонт">
+                    </div>
+                    <div class="form-group">
+                        <label for="apartment-rooms-filter">Кімнати</label>
+                        <select id="apartment-rooms-filter">
+                            <option value="">Усі</option>
+                            <option value="1">1 кімната</option>
+                            <option value="2">2 кімнати</option>
+                            <option value="3">3 кімнати</option>
+                            <option value="4">4+ кімнати</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="apartment-floor-filter">Максимальний поверх</label>
+                        <input type="number" id="apartment-floor-filter" min="1" placeholder="Будь-який">
+                    </div>
+                    <div class="form-group">
+                        <label for="apartment-max-area-filter">Максимальна площа, м²</label>
+                        <input type="number" id="apartment-max-area-filter" min="1" step="0.1" placeholder="Будь-яка">
+                    </div>
+                </div>
+                <div class="catalog-search-footer">
+                    <div id="apartment-search-summary" class="catalog-search-summary">Показано всі квартири каталогу.</div>
+                    <div class="catalog-search-actions">
+                        <button type="button" class="btn-search" id="apartment-search-button">Знайти квартири</button>
+                        <button type="button" class="btn-secondary" id="apartment-search-reset">Скинути</button>
+                    </div>
+                </div>
+            </div>
+            <div id="apartments-list" class="apartments-grid">
+                <div class="loading">Завантаження...</div>
+            </div>
+        </section>
+
+        <section id="requests" class="section">
+            <h2>Заявки на обмін</h2>
+            <p class="section-hint">Для кожної заявки доступний автоматичний пошук відповідностей: однакова кількість кімнат і поверх, різниця площі не більше 10%.</p>
+            <div id="requests-list" class="requests-grid">
+                <div class="loading">Завантаження...</div>
+            </div>
+        </section>
+    </div>
+
+    <div id="apartment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="exchange-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-exchange">&times;</span>
+            <h2>Запропонувати обмін</h2>
+            <form id="exchange-form" class="form-grid">
+                <p style="grid-column: 1 / -1; color: #666; margin-bottom: 1.5rem;">
+                    Вибрана квартира: <strong id="selected-apt-info"></strong>
+                </p>
+
+                <div class="form-group">
+                    <label>Кількість кімнат у вашій квартирі *</label>
+                    <input type="number" id="exchange-rooms" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Площа вашої квартири (м²) *</label>
+                    <input type="number" id="exchange-area" required min="1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Поверх вашої квартири *</label>
+                    <input type="number" id="exchange-floor" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Район вашої квартири *</label>
+                    <input type="text" id="exchange-district" required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Опис вашої квартири</label>
+                    <textarea id="exchange-description" placeholder="Опишіть вашу квартиру..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Надіслати заявку на обмін</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-delete">&times;</span>
+            <h3>Видалити квартиру?</h3>
+            <p id="delete-apt-info" style="color: #666; margin-bottom: 1rem;"></p>
+            <form id="delete-form">
+                <div class="form-group">
+                    <label>Введіть пароль для видалення:</label>
+                    <input type="password" id="delete-password" placeholder="****" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn-delete" style="flex: 1;">Видалити</button>
+                    <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeDeleteModal()">Скасувати</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="matches-modal" class="modal">
+        <div class="modal-content matches-modal-content">
+            <span class="close-matches">&times;</span>
+            <h2>Пошук відповідностей</h2>
+            <div id="matches-summary" class="matches-summary">Оберіть заявку, щоб переглянути знайдені варіанти обміну.</div>
+            <div id="matches-list" class="matches-grid">
+                <div class="loading">Завантаження...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>Варіант 7 | ПМ-33 | Діденко Крістіна Русланівна | </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
